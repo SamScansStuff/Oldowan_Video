@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synced Video & 3D Models</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Split-screen container */
+    .container {
+      display: flex;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Left side: External Video Iframe + Sync Controls */
+    .video-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #000;
+      padding: 20px;
+      gap: 14px;
+    }
+
+    .video-wrapper {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 85%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0a0a0a;
+    }
+
+    .video-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1e1e1e;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      font-size: 0.9rem;
+    }
+
+    button {
+      background-color: #7a0019;
+      color: #ffcc33;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background-color: #333;
+      color: #fff;
+    }
+
+    /* Right side: 3D Models */
+    .model-pane {
+      flex: 1;
+      position: relative;
+      background-color: #1e1e1e;
+      border-left: 1px solid #333;
+    }
+
+    /* Stack all iframes on top of each other and hide by default */
+    .model-frame {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease-in-out;
+    }
+
+    /* Class added via JS when the timestamp matches */
+    .model-frame.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Placeholder text when no model is active */
+    .placeholder {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #666;
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+
+    /* Responsive stacking for mobile devices */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+      .model-pane {
+        border-left: none;
+        border-top: 1px solid #333;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- LEFT PANE: External Video Embed -->
+    <div class="video-pane">
+      <div class="video-wrapper">
+        <!-- Replace the src URL below with your external video embed URL -->
+        <iframe 
+          id="external-video"
+          src="https://anthrolabs.elevator.umn.edu/asset/getEmbed/6b107bc60c5f0c38b1018531/null/true" 
+          title="External Video Player" 
+          allow="autoplay; fullscreen"
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      <!-- Sync clock (used if the external iframe restricts direct time tracking) -->
+      <div class="sync-bar">
+        <button id="toggle-timer">Start 3D Sync</button>
+        <button id="reset-timer" class="secondary">Reset</button>
+        <span>Elapsed: <strong id="time-display">0.0s</strong></span>
+      </div>
+    </div>
+
+    <!-- RIGHT PANE: 3D Model Iframes -->
+    <div class="model-pane">
+      <div class="placeholder">Play video to view 3D models...</div>
+
+      <!-- Model 1: Appears -->
+      <iframe 
+        class="model-frame" 
+        data-start="18" 
+        data-end="34" 
+        src="https://anthrolabs.elevator.umn.edu/asset/getEmbed/6b107b964a971a06ac020330/null/true"
+        allow="autoplay; fullscreen; xr-spatial-tracking">
+      </iframe>
+
+      <!-- Model 2: Appears -->
+      <iframe 
+        class="model-frame" 
+        data-start="34" 
+        data-end="50" 
+        src="https://anthrolabs.elevator.umn.edu/asset/getEmbed/6b105396ac33d9a2c7052961/null/true"
+        allow="autoplay; fullscreen; xr-spatial-tracking">
+      </iframe>
+      
+      <!-- Model 3: Appears -->
+      <iframe 
+        class="model-frame" 
+        data-start="50" 
+        data-end="66" 
+        src="https://anthrolabs.elevator.umn.edu/asset/getEmbed/6b1053e1b347e097ff0d3ef1/null/true"
+        allow="autoplay; fullscreen; xr-spatial-tracking">
+      </iframe>
+      
+      <!-- Model 4: Appears -->
+      <iframe 
+        class="model-frame" 
+        data-start="66" 
+        data-end="86" 
+        src="https://anthrolabs.elevator.umn.edu/asset/getEmbed/6b1054140a1d66c7ea035a21/null/true"
+        allow="autoplay; fullscreen; xr-spatial-tracking">
+      </iframe>
+      
+      <!-- Model 5: Appears -->
+      <iframe 
+        class="model-frame" 
+        data-start="86" 
+        data-end="102" 
+        src="https://anthrolabs.elevator.umn.edu/asset/getEmbed/6b10543e6b4121e8300f07e2/null/true"
+        allow="autoplay; fullscreen; xr-spatial-tracking">
+      </iframe>
+      
+      <!-- Model 6: Appears -->
+      <iframe 
+        class="model-frame" 
+        data-start="102" 
+        data-end="118" 
+        src="https://anthrolabs.elevator.umn.edu/asset/getEmbed/6b119337ed1cc28db50da870/null/true"
+        allow="autoplay; fullscreen; xr-spatial-tracking">
+      </iframe>
+      
+    </div>
+  </div>
+
+  <script>
+    const models = document.querySelectorAll('.model-frame');
+    const toggleBtn = document.getElementById('toggle-timer');
+    const resetBtn = document.getElementById('reset-timer');
+    const timeDisplay = document.getElementById('time-display');
+
+    let currentTime = 0;
+    let isRunning = false;
+    let timerInterval = null;
+
+    function syncModels(seconds) {
+      timeDisplay.textContent = seconds.toFixed(1) + 's';
+
+      models.forEach(model => {
+        const startTime = parseFloat(model.getAttribute('data-start'));
+        const endTime = parseFloat(model.getAttribute('data-end'));
+
+        if (seconds >= startTime && seconds <= endTime) {
+          model.classList.add('active');
+        } else {
+          model.classList.remove('active');
+        }
+      });
+    }
+
+    // Automatically syncs if the external embed broadcasts time via postMessage
+    window.addEventListener('message', (event) => {
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (data && typeof data.currentTime === 'number') {
+          currentTime = data.currentTime;
+          syncModels(currentTime);
+        }
+      } catch (e) {
+        // Ignore unrelated iframe messages
+      }
+    });
+
+    // Manual sync timer controls
+    toggleBtn.addEventListener('click', () => {
+      if (isRunning) {
+        clearInterval(timerInterval);
+        toggleBtn.textContent = 'Resume 3D Sync';
+      } else {
+        timerInterval = setInterval(() => {
+          currentTime += 0.1;
+          syncModels(currentTime);
+        }, 100);
+        toggleBtn.textContent = 'Pause 3D Sync';
+      }
+      isRunning = !isRunning;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      isRunning = false;
+      currentTime = 0;
+      toggleBtn.textContent = 'Start 3D Sync';
+      syncModels(0);
+    });
+  </script>
+
+</body>
+</html>
